@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blackbox Convert</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Manrope:wght@600;700&display=swap">
+<style>
+:root{--bg:#050505;--panel:#0d0d0f;--panel2:#131316;--ink:#f7f7f8;--muted:#96969f;--line:#29292e;--accent:#e8ff5b;--accent2:#b8d947;--danger:#ff7777;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:radial-gradient(circle at 50% -20%,#24241e 0,#090909 32%,var(--bg) 58%);color:var(--ink);font:400 15px/1.5 "DM Sans",sans-serif;min-height:100vh}
+.shell{max-width:980px;margin:auto;padding:64px 24px 80px}
+header{text-align:center;margin-bottom:38px}
+.brand{display:inline-flex;gap:8px;align-items:center;text-transform:uppercase;letter-spacing:.18em;font-size:11px;color:var(--muted);margin-bottom:18px}
+.brand i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 16px var(--accent)}
+h1{font:700 clamp(42px,7vw,78px)/.95 "Manrope",sans-serif;letter-spacing:-.055em;margin:0}
+h1 span{color:var(--accent)}
+.lede{color:var(--muted);max-width:610px;margin:20px auto 0;font-size:17px}
+.panel{background:rgba(13,13,15,.94);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 30px 100px rgba(0,0,0,.55)}
+.drop{position:relative;display:grid;place-items:center;min-height:280px;border:1px dashed #3d3d43;border-radius:15px;text-align:center;background:linear-gradient(145deg,rgba(255,255,255,.018),rgba(255,255,255,.005));cursor:pointer;overflow:hidden;transition:.25s ease}
+.drop:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(232,255,91,.05);filter:blur(45px);opacity:0;transition:.25s}
+.drop:hover,.drop.over,.drop:focus-within{border-color:var(--accent);background:rgba(232,255,91,.025);transform:translateY(-2px)}
+.drop:hover:before,.drop.over:before{opacity:1}
+.drop-content{position:relative}
+.upload-icon{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 18px;border-radius:16px;background:var(--accent);color:#111;box-shadow:0 12px 35px rgba(232,255,91,.18);font-size:27px;font-weight:600}
+.drop strong{display:block;font:600 20px "Manrope",sans-serif}
+.drop small{display:block;color:var(--muted);margin-top:7px}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.formats{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:16px}
+.formats span{border:1px solid var(--line);border-radius:20px;padding:4px 9px;color:#bababf;font-size:11px;text-transform:uppercase}
+.section{margin-top:20px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.section h2{font:600 13px "Manrope",sans-serif;text-transform:uppercase;letter-spacing:.12em;margin:0}
+.count{color:var(--muted);font-size:12px}
+.rows{display:grid;gap:8px}
+.file-row{display:grid;grid-template-columns:minmax(140px,1fr) auto auto auto;align-items:center;gap:12px;padding:13px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;animation:in .25s ease both}
+.file-main{min-width:0}
+.file-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.file-size{color:var(--muted);font-size:12px}
+.format-label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+select,button{font:inherit}
+select{appearance:none;background:#09090b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23aaa'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 11px center;border:1px solid #38383e;border-radius:9px;color:var(--ink);padding:9px 32px 9px 11px;text-transform:uppercase;font-size:12px}
+.icon-btn{border:0;background:transparent;color:var(--muted);font-size:18px;padding:8px;cursor:pointer}
+.icon-btn:hover{color:var(--ink)}
+.actions{display:flex;justify-content:flex-end;margin-top:16px}
+.primary{border:0;border-radius:11px;background:var(--accent);color:#111;padding:12px 20px;font-weight:700;cursor:pointer;box-shadow:0 8px 28px rgba(232,255,91,.13);transition:.2s}
+.primary:hover{background:#efff91;transform:translateY(-2px);box-shadow:0 12px 34px rgba(232,255,91,.22)}
+.primary:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.save{background:var(--accent);color:#111;border:0;border-radius:9px;padding:9px 13px;font-weight:700;cursor:pointer}
+.save:hover{filter:brightness(1.08)}
+.error{color:var(--danger);padding:10px 14px}
+.note{text-align:center;color:#777780;font-size:12px;margin:18px auto 0;max-width:720px}
+[hidden]{display:none!important}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:680px){.shell{padding:40px 14px}.panel{padding:12px}.drop{min-height:250px}.file-row{grid-template-columns:1fr auto}.file-row select{grid-column:1}.file-row .icon-btn{grid-column:2;grid-row:1}.actions{justify-content:stretch}.primary{width:100%}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand"><i></i>Browser-native conversion</div>
+    <h1>Convert <span>anything.</span></h1>
+    <p class="lede">Drop in your files, choose a destination format, and save locally. Private by design — no uploads.</p>
+  </header>
+  <main class="panel">
+    <label class="drop" id="drop">
+      <input type="file" id="pick" multiple>
+      <div class="drop-content">
+        <div class="upload-icon">↓</div>
+        <strong>Drop files here</strong>
+        <small>or click to browse your device</small>
+        <div class="formats"><span>Image</span><span>PDF</span><span>Document</span><span>Spreadsheet</span><span>Text</span><span>Audio</span><span>Video</span></div>
+      </div>
+    </label>
+    <section class="section" id="queue" hidden>
+      <div class="section-head"><h2>Ready to convert</h2><span class="count" id="count"></span></div>
+      <div class="rows" id="rows"></div>
+      <div class="actions"><button class="primary" id="run">Convert files</button></div>
+    </section>
+    <section class="section" id="done" hidden>
+      <div class="section-head"><h2>Converted files</h2><span class="count">Ready to save</span></div>
+      <div class="rows" id="outs"></div>
+    </section>
+  </main>
+  <p class="note">Audio and video files are processed locally with ffmpeg.wasm and are limited to 30 MB each. Conversion availability depends on your browser and source format.</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script type="module">
+import { FFmpeg } from "https://esm.sh/@ffmpeg/ffmpeg@0.12.10";
+import { fetchFile, toBlobURL } from "https://esm.sh/@ffmpeg/util@0.12.1";
+(function(){
+var $=function(s){return document.querySelector(s)};
+var KINDS={img:'png jpg jpeg webp gif bmp svg avif',sheet:'csv tsv xlsx xls ods',json:'json',text:'txt md markdown html htm',pdf:'pdf',docx:'docx',audio:'mp3 wav m4a aac flac ogg opus wma',video:'mp4 webm mov mkv avi mpg mpeg m4v'};
+var TARGETS={img:['png','jpg','jpeg','webp','pdf','svg'],sheet:['xlsx','xls','ods','csv','tsv','json','html','txt'],json:['json','csv','tsv','xlsx','ods','txt'],text:['txt','md','html','pdf','json'],pdf:['txt','png','jpg','html'],docx:['txt','html','md','pdf'],audio:['mp3','wav','m4a','aac','ogg','flac'],video:['mp4','webm','mov','mkv','avi']};
+var MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'};
+var items=[];
+var ffmpeg=null;
+var ffmpegLoading=null;
+var currentProgressButton=null;
+function ext(n){var m=/\.([^.]+)$/.exec(n);return m?m[1].toLowerCase():''}
+function kind(n){var e=ext(n);for(var k in KINDS){if(KINDS[k].split(' ').indexOf(e)>-1)return k}return null}
+function size(b){return b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB'}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function need(x,name){if(!x)throw new Error(name+' did not load')}
+function esc(s){return s.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function readURL(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=rej;r.readAsDataURL(f)})}
+function loadImg(u){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=function(){rej(new Error('This image could not be decoded'))};i.src=u})}
+async function getFFmpeg(){
+ if(ffmpeg&&ffmpeg.loaded)return ffmpeg;
+ if(ffmpegLoading)return ffmpegLoading;
+ ffmpegLoading=(async function(){
+  ffmpeg=new FFmpeg();
+  ffmpeg.on('progress',function(e){if(currentProgressButton&&e.progress!=null)currentProgressButton.textContent='Converting '+Math.max(0,Math.min(100,Math.round(e.progress*100)))+'%'});
+  var baseURL='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm';
+  await ffmpeg.load({coreURL:await toBlobURL(baseURL+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(baseURL+'/ffmpeg-core.wasm','application/wasm')});
+  return ffmpeg;
+ })();
+ return ffmpegLoading;
+}
+function add(files){Array.prototype.forEach.call(files,function(f){var k=kind(f.name);if((k==='audio'||k==='video')&&f.size>30*1024*1024){items.push({file:f,cat:k,target:k?TARGETS[k][0]:null,tooLarge:true});return}items.push({file:f,cat:k,target:k?TARGETS[k][0]:null,tooLarge:false})});drawQueue()}
+function drawQueue(){
+ var rows=$('#rows');rows.textContent='';
+ items.forEach(function(it,i){var r=el('div','file-row');var m=el('div','file-main');m.appendChild(el('span','file-name',it.file.name));m.appendChild(el('span','file-size',size(it.file.size)+(it.tooLarge?' · limit: 30 MB':'')));r.appendChild(m);
+ if(it.cat&&!it.tooLarge){var s=el('select');s.setAttribute('aria-label','Output format for '+it.file.name);TARGETS[it.cat].forEach(function(t){var o=el('option',null,t.toUpperCase());o.value=t;o.selected=t===it.target;s.appendChild(o)});s.onchange=function(){it.target=s.value};r.appendChild(s)}
+ else if(it.tooLarge)r.appendChild(el('span','error','Over 30 MB'));
+ else r.appendChild(el('span','error','Unsupported'));
+ var x=el('button','icon-btn','×');x.title='Remove';x.onclick=function(){items.splice(i,1);drawQueue()};r.appendChild(x);rows.appendChild(r)});
+ $('#queue').hidden=!items.length;$('#count').textContent=items.length+' file'+(items.length===1?'':'s');$('#run').disabled=!items.some(function(it){return it.cat&&!it.tooLarge});
+}
+function textPdf(s){
+ need(window.jspdf,'PDF library');var d=new jspdf.jsPDF({unit:'mm',format:'a4'}),lines=d.splitTextToSize(s,180),y=15;d.setFontSize(11);
+ lines.forEach(function(l){if(y>280){d.addPage();y=15}d.text(l,15,y);y+=5.5});return d.output('blob');
+}
+function htmlToText(s){var d=document.createElement('div');d.innerHTML=s;return d.textContent||d.innerText||''}
+async function convert(it){
+ var f=it.file,t=it.target,e=ext(f.name),base=f.name.replace(/\.[^.]+$/,''),out=[];
+ function put(data,x,suffix){out.push({name:base+(suffix||'')+'.'+x,blob:data instanceof Blob?data:new Blob([data])})}
+ if(it.cat==='audio'||it.cat==='video'){
+  if(f.size>30*1024*1024)throw new Error('Audio and video files must be 30 MB or smaller');
+  var ff=await getFFmpeg(),input='input-'+Date.now()+'.'+e,output='output-'+Date.now()+'.'+t;
+  await ff.writeFile(input,new Uint8Array(await fetchFile(f)));
+  var args=['-i',input];
+  if(it.cat==='audio'){
+   args.push('-vn');
+   if(t==='mp3')args.push('-c:a','libmp3lame','-b:a','192k');
+   if(t==='wav')args.push('-c:a','pcm_s16le');
+   if(t==='m4a'||t==='aac')args.push('-c:a','aac','-b:a','192k');
+   if(t==='ogg')args.push('-c:a','libvorbis','-b:a','192k');
+   if(t==='flac')args.push('-c:a','flac');
+  }else{
+   if(t==='mp4')args.push('-c:v','libx264','-preset','ultrafast','-c:a','aac');
+   else if(t==='webm')args.push('-c:v','libvpx-vp9','-c:a','libopus');
+   else if(t==='mov')args.push('-c:v','libx264','-preset','ultrafast','-c:a','aac');
+   else if(t==='mkv')args.push('-c:v','libx264','-preset','ultrafast','-c:a','aac');
+   else args.push('-c:v','mpeg4','-c:a','aac');
+  }
+  args.push(output);
+  var code=await ff.exec(args);
+  if(code!==0)throw new Error('ffmpeg could not convert this media');
+  var data=await ff.readFile(output);put(new Blob([data],{type:'application/octet-stream'}),t);
+  await ff.deleteFile(input).catch(function(){});
+  await ff.deleteFile(output).catch(function(){});
+ }else if(it.cat==='img'){
+  var im=await loadImg(await readURL(f)),w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;var cx=c.getContext('2d');
+  if(t==='jpg'||t==='jpeg'||t==='pdf'){cx.fillStyle='#fff';cx.fillRect(0,0,w,h)}cx.drawImage(im,0,0,w,h);
+  if(t==='pdf'){need(window.jspdf,'PDF library');var d=new jspdf.jsPDF({orientation:w>h?'l':'p',unit:'px',format:[w,h]});d.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,w,h);put(d.output('blob'),'pdf')}
+  else if(t==='svg'){var png=c.toDataURL('image/png');put('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><image width="'+w+'" height="'+h+'" href="'+png+'"/></svg>','svg')}
+  else{var b=await new Promise(function(r){c.toBlob(r,MIME[t],.92)});if(!b)throw new Error('Browser cannot export '+t);put(b,t)}
+ }else if(it.cat==='sheet'||it.cat==='json'){
+  need(window.XLSX,'Spreadsheet library');var wb;
+  if(it.cat==='json'){var j=JSON.parse(await f.text());if(t==='json'){put(JSON.stringify(j,null,2),'json');return out}wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(Array.isArray(j)?j:[j]),'Sheet1')}
+  else wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+  if(t==='xlsx'||t==='xls'||t==='ods'){var bt=t==='xls'?'biff8':t;put(new Blob([XLSX.write(wb,{bookType:bt,type:'array'})]),t)}
+  else wb.SheetNames.forEach(function(n){var ws=wb.Sheets[n],sfx=wb.SheetNames.length>1?'-'+n:'';if(t==='csv'||t==='tsv')put(XLSX.utils.sheet_to_csv(ws,t==='tsv'?{FS:'\t'}:{}),t,sfx);else if(t==='json')put(JSON.stringify(XLSX.utils.sheet_to_json(ws),null,2),'json',sfx);else if(t==='html')put(XLSX.write(wb,{bookType:'html',type:'string'}),'html',sfx);else put(XLSX.utils.sheet_to_csv(ws),'txt',sfx)});
+ }else if(it.cat==='text'){
+  var s=await f.text(),plain=(e==='html'||e==='htm')?htmlToText(s):s;
+  if(t==='txt')put(plain,'txt');else if(t==='md')put(e==='html'||e==='htm'?plain:s,'md');else if(t==='pdf')put(textPdf(plain),'pdf');else if(t==='html')put(e==='md'||e==='markdown'?marked.parse(s):(e==='html'||e==='htm'?s:'<pre>'+esc(s)+'</pre>'),'html');else if(t==='json'){try{put(JSON.stringify(JSON.parse(s),null,2),'json')}catch(_){throw new Error('Source is not valid JSON')}}
+ }else if(it.cat==='pdf'){
+  need(window.pdfjsLib,'PDF reader');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';var pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,txt='';
+  for(var p=1;p<=pdf.numPages;p++){var pg=await pdf.getPage(p);if(t==='png'||t==='jpg'){var vp=pg.getViewport({scale:2}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;var pb=await new Promise(function(r){cv.toBlob(r,t==='png'?'image/png':'image/jpeg',.92)});put(pb,t,pdf.numPages>1?'-page'+p:'')}else if(t==='txt'||t==='html'){var tc=await pg.getTextContent();txt+=tc.items.map(function(i){return i.str}).join(' ')+'\n\n'}}
+  if(t==='txt')put(txt,'txt');if(t==='html')put('<pre>'+esc(txt)+'</pre>','html');
+ }else if(it.cat==='docx'){
+  need(window.mammoth,'Word reader');var ab=await f.arrayBuffer(),html=(await mammoth.convertToHtml({arrayBuffer:ab})).value;
+  if(t==='txt')put((await mammoth.extractRawText({arrayBuffer:ab})).value,'txt');
+  else if(t==='html')put('<!doctype html><meta charset="utf-8">'+html,'html');
+  else if(t==='md')put(htmlToText(html),'md');
+  else put(textPdf(htmlToText(html)),'pdf');
+ }
+ return out;
+}
+async function run(){
+ var btn=$('#run'),outs=$('#outs');btn.disabled=true;btn.textContent='Converting…';outs.textContent='';
+ currentProgressButton=btn;
+ for(var i=0;i<items.length;i++){var it=items[i];if(!it.cat||it.tooLarge)continue;try{var res=await convert(it);res.forEach(function(r){var row=el('div','file-row'),m=el('div','file-main');m.appendChild(el('span','file-name',r.name));m.appendChild(el('span','file-size',size(r.blob.size)));row.appendChild(m);var b=el('button','save','Save');b.onclick=function(){var u=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=u;a.download=r.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);b.textContent='Saved ✓'};row.appendChild(b);outs.appendChild(row)})}catch(err){var er=el('div','file-row error');er.textContent=it.file.name+' — '+(err&&err.message||'Conversion failed');outs.appendChild(er)}}
+ currentProgressButton=null;
+ $('#done').hidden=false;btn.disabled=false;btn.textContent='Convert files';
+}
+var drop=$('#drop');$('#pick').onchange=function(e){add(e.target.files);e.target.value=''};
+['dragenter','dragover'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add('over')})});
+['dragleave','drop'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.remove('over')})});
+drop.addEventListener('drop',function(e){if(e.dataTransfer&&e.dataTransfer.files.length)add(e.dataTransfer.files)});
+$('#run').onclick=run;
+})();
+</script>
+</body>
+</html>
